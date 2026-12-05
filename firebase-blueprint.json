@@ -1,0 +1,542 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated customer, vendor, or admin account profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["CUSTOMER", "VENDOR", "ADMIN"] },
+        "status": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "vendorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted admin role lookup document keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Customer Nigerian delivery address (PII isolated under user).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 20, "pattern": "^\\+234[0-9]{10}$" },
+        "street": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "phone", "street", "city", "state", "isDefault", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Persistent customer cart line holding variantId and quantity only (never trusted prices).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "variantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quantity": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "variantId", "productId", "vendorId", "quantity", "updatedAt"]
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "description": "Independent Nigerian vendor storefront profile and masked payout metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "city": { "type": "string", "maxLength": 80 },
+        "state": { "type": "string", "maxLength": 60 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "returnPolicy": { "type": "string", "maxLength": 600 },
+        "shippingPolicy": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["PENDING", "ACTIVE", "SUSPENDED"] },
+        "commissionBps": { "type": "integer" },
+        "paystackSubaccountCode": { "type": "string", "maxLength": 80 },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "bankCode": { "type": "string", "maxLength": 20 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "accountLast4": { "type": "string", "maxLength": 4, "pattern": "^(|[0-9]{4})$" },
+        "payoutVerified": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "slug", "description", "city", "state", "status", "commissionBps", "payoutVerified", "ratingAvg", "ratingCount", "createdAt", "updatedAt"]
+    },
+    "ShippingZone": {
+      "title": "ShippingZone",
+      "description": "Per-vendor delivery zone with Nigerian states, fee in kobo, and ETA days.",
+      "type": "object",
+      "properties": {
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "states": { "type": "array", "description": "Up to 37 Nigerian states + FCT." },
+        "feeKobo": { "type": "integer" },
+        "etaDays": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vendorId", "ownerUid", "name", "states", "feeKobo", "etaDays", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Hierarchical product category node.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 400 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "sortOrder", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Marketplace product listing owned by a vendor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorName": { "type": "string", "maxLength": 100 },
+        "vendorSlug": { "type": "string", "maxLength": 100 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categorySlug": { "type": "string", "maxLength": 80 },
+        "parentCategorySlug": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 3000 },
+        "origin": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["DRAFT", "ACTIVE", "ARCHIVED"] },
+        "images": { "type": "array", "description": "Up to 8 image URLs." },
+        "imageCrop": { "type": "string", "maxLength": 60 },
+        "minPriceKobo": { "type": "integer" },
+        "maxPriceKobo": { "type": "integer" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "featured": { "type": "boolean" },
+        "variantIds": { "type": "array", "description": "Up to 12 variant IDs." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "vendorId", "vendorOwnerUid", "vendorName", "vendorSlug", "categoryId", "categorySlug", "parentCategorySlug", "title", "slug", "description", "status", "images", "minPriceKobo", "maxPriceKobo", "ratingAvg", "ratingCount", "featured", "variantIds", "createdAt", "updatedAt"]
+    },
+    "Inventory": {
+      "title": "Inventory",
+      "description": "Sellable variant and atomic stock counters with non-negative invariant.",
+      "type": "object",
+      "properties": {
+        "variantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "optionLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "priceKobo": { "type": "integer" },
+        "quantityAvailable": { "type": "integer" },
+        "quantityReserved": { "type": "integer" },
+        "lowStockThreshold": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["variantId", "productId", "vendorId", "vendorOwnerUid", "sku", "optionLabel", "priceKobo", "quantityAvailable", "quantityReserved", "lowStockThreshold", "updatedAt"]
+    },
+    "StockReservation": {
+      "title": "StockReservation",
+      "description": "Temporary hold on variant stock for an unpaid order, keyed by orderId_variantId.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "variantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quantity": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "CONSUMED", "RELEASED", "EXPIRED"] },
+        "expiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerId", "variantId", "vendorId", "quantity", "status", "expiresAtMs", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "One customer checkout across one or more vendors.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "idempotencyKey": { "type": "string", "minLength": 6, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["PENDING_PAYMENT", "PAID", "PROCESSING", "COMPLETED", "EXPIRED", "CANCELLED", "REFUND_PENDING", "REFUNDED"] },
+        "subtotalKobo": { "type": "integer" },
+        "deliveryKobo": { "type": "integer" },
+        "totalKobo": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["NGN"] },
+        "payoutMode": { "type": "string", "enum": ["split", "ledger"] },
+        "addressSnapshot": { "type": "object" },
+        "vendorIds": { "type": "array", "description": "Up to 10 vendors per checkout." },
+        "openPaymentRef": { "type": "string", "maxLength": 128 },
+        "reservationExpiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "customerId", "customerEmail", "idempotencyKey", "status", "subtotalKobo", "deliveryKobo", "totalKobo", "currency", "payoutMode", "addressSnapshot", "vendorIds", "reservationExpiresAtMs", "createdAt", "updatedAt"]
+    },
+    "OrderIdempotency": {
+      "title": "OrderIdempotency",
+      "description": "Guarantees unique (customerId, idempotencyKey) per checkout.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "idempotencyKey": { "type": "string", "minLength": 6, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "orderId", "idempotencyKey", "createdAt"]
+    },
+    "VendorOrder": {
+      "title": "VendorOrder",
+      "description": "Single vendor share of a customer order with independent fulfilment state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "deliveryState": { "type": "string", "maxLength": 60 },
+        "deliveryCity": { "type": "string", "maxLength": 80 },
+        "vendorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorName": { "type": "string", "maxLength": 100 },
+        "vendorSubaccountCode": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] },
+        "subtotalKobo": { "type": "integer" },
+        "deliveryKobo": { "type": "integer" },
+        "commissionBps": { "type": "integer" },
+        "commissionKobo": { "type": "integer" },
+        "vendorShareKobo": { "type": "integer" },
+        "etaDays": { "type": "integer" },
+        "courier": { "type": "string", "maxLength": 80 },
+        "trackingCode": { "type": "string", "maxLength": 80 },
+        "items": { "type": "array", "description": "Up to 20 immutable order item price snapshots." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderNumber", "customerId", "customerName", "deliveryState", "deliveryCity", "vendorId", "vendorOwnerUid", "vendorName", "status", "subtotalKobo", "deliveryKobo", "commissionBps", "commissionKobo", "vendorShareKobo", "etaDays", "items", "createdAt", "updatedAt"]
+    },
+    "ShipmentEvent": {
+      "title": "ShipmentEvent",
+      "description": "Immutable tracking timeline entry for a vendor order.",
+      "type": "object",
+      "properties": {
+        "vendorOrderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vendorOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "courier": { "type": "string", "maxLength": 80 },
+        "trackingCode": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vendorOrderId", "orderId", "customerId", "vendorOwnerUid", "status", "note", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Paystack transaction attempt keyed by unique reference.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["INITIATED", "SUCCESS", "FAILED", "FLAGGED"] },
+        "amountKobo": { "type": "integer" },
+        "verifiedAmountKobo": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["NGN"] },
+        "channel": { "type": "string", "maxLength": 40 },
+        "payoutMode": { "type": "string", "enum": ["split", "ledger"] },
+        "paystackTransactionId": { "type": "string", "maxLength": 80 },
+        "authorizationUrl": { "type": "string", "maxLength": 500 },
+        "flagReason": { "type": "string", "maxLength": 200 },
+        "splitSummary": { "type": "array", "description": "Up to 10 vendor share records." },
+        "platformCommissionKobo": { "type": "integer" },
+        "paidAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "orderId", "orderNumber", "customerId", "status", "amountKobo", "currency", "payoutMode", "platformCommissionKobo", "createdAt", "updatedAt"]
+    },
+    "WebhookEvent": {
+      "title": "WebhookEvent",
+      "description": "Deduplicated inbox of received Paystack webhooks.",
+      "type": "object",
+      "properties": {
+        "dedupeKey": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "maxLength": 80 },
+        "reference": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "signatureHeader": { "type": "string", "maxLength": 40 },
+        "signatureValid": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["RECEIVED", "PROCESSED", "FAILED", "IGNORED"] },
+        "attempts": { "type": "integer" },
+        "duplicateHits": { "type": "integer" },
+        "lastOutcome": { "type": "string", "maxLength": 160 },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dedupeKey", "eventType", "reference", "signatureValid", "status", "attempts", "duplicateHits", "lastOutcome", "payload", "createdAt", "updatedAt"]
+    },
+    "Refund": {
+      "title": "Refund",
+      "description": "Idempotent refund record tied to a payment reference.",
+      "type": "object",
+      "properties": {
+        "idempotencyKey": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentReference": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountKobo": { "type": "integer" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["PENDING", "PROCESSING", "PROCESSED", "FAILED"] },
+        "paystackRefundId": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["idempotencyKey", "paymentReference", "orderId", "orderNumber", "customerId", "amountKobo", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Reconciled financial ledger entry for sales, commissions, delivery, and refunds.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "vendorOrderId": { "type": "string", "maxLength": 128 },
+        "vendorId": { "type": "string", "maxLength": 128 },
+        "vendorOwnerUid": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["SALE", "DELIVERY", "COMMISSION", "REFUND"] },
+        "amountKobo": { "type": "integer" },
+        "payoutMode": { "type": "string", "enum": ["split", "ledger"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "vendorOrderId", "vendorId", "vendorOwnerUid", "customerId", "type", "amountKobo", "payoutMode", "note", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified-buyer review keyed by unique orderItemId.",
+      "type": "object",
+      "properties": {
+        "orderItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "vendorOrderId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "vendorId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "rating": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 120 },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 1200 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["VISIBLE", "HIDDEN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderItemId", "orderId", "vendorOrderId", "productId", "vendorId", "customerId", "authorName", "rating", "comment", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification scoped strictly to recipient userId.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["ORDER", "PAYMENT", "SHIPMENT", "VENDOR", "REFUND", "STOCK"] },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "type", "read", "createdAt"]
+    },
+    "OutboxEvent": {
+      "title": "OutboxEvent",
+      "description": "Transactional outbox record for reliable email and notification dispatch.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "maxLength": 80 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 254 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "body": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["PENDING", "SENT", "FAILED"] },
+        "attempts": { "type": "integer" },
+        "nextAttemptAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "userId", "recipientEmail", "subject", "body", "status", "attempts", "nextAttemptAtMs", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only audit log for admin actions, inventory adjustments, and payment transitions.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "actorRole": { "type": "string", "enum": ["CUSTOMER", "VENDOR", "ADMIN", "SYSTEM"] },
+        "action": { "type": "string", "maxLength": 100 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "actorRole", "action", "entityType", "entityId", "details", "createdAt"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Global marketplace configuration (commission bps, stock hold TTL, default payout mode).",
+      "type": "object",
+      "properties": {
+        "commissionBps": { "type": "integer" },
+        "reservationTtlMinutes": { "type": "integer" },
+        "payoutMode": { "type": "string", "enum": ["split", "ledger"] },
+        "catalogSeeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commissionBps", "reservationTtlMinutes", "payoutMode", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account profiles with role and status."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted admin UID registry."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "Saved Nigerian delivery addresses isolated per user."
+    },
+    "/users/{userId}/cartItems/{variantId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Persistent shopping cart lines per user."
+    },
+    "/vendors/{vendorId}": {
+      "schema": { "$ref": "#/entities/Vendor" },
+      "description": "Independent vendor storefronts with masked payout metadata."
+    },
+    "/vendors/{vendorId}/shippingZones/{zoneId}": {
+      "schema": { "$ref": "#/entities/ShippingZone" },
+      "description": "Per-vendor shipping zone rules and delivery fees in kobo."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Marketplace category tree."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Product catalog listings."
+    },
+    "/inventory/{variantId}": {
+      "schema": { "$ref": "#/entities/Inventory" },
+      "description": "Variant SKUs, prices in kobo, and non-negative atomic stock counters."
+    },
+    "/stockReservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/StockReservation" },
+      "description": "Stock holds for unpaid orders (deterministic ID orderId_variantId)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer multi-vendor checkout orders."
+    },
+    "/orderIdempotency/{keyId}": {
+      "schema": { "$ref": "#/entities/OrderIdempotency" },
+      "description": "Unique (customerId, idempotencyKey) lock records."
+    },
+    "/vendorOrders/{vendorOrderId}": {
+      "schema": { "$ref": "#/entities/VendorOrder" },
+      "description": "Per-vendor split orders with independent fulfilment timelines."
+    },
+    "/vendorOrders/{vendorOrderId}/shipmentEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/ShipmentEvent" },
+      "description": "Delivery tracking events per vendor order."
+    },
+    "/payments/{reference}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Paystack payment attempts keyed by unique reference."
+    },
+    "/webhookEvents/{dedupeKey}": {
+      "schema": { "$ref": "#/entities/WebhookEvent" },
+      "description": "Deduplicated Paystack webhook inbox."
+    },
+    "/refunds/{refundId}": {
+      "schema": { "$ref": "#/entities/Refund" },
+      "description": "Idempotent refund records."
+    },
+    "/ledgerEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Financial ledger recording sales, delivery fees, commissions, and refunds."
+    },
+    "/reviews/{orderItemId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified-buyer product reviews (one per delivered orderItemId)."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications per user."
+    },
+    "/outboxEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/OutboxEvent" },
+      "description": "Transactional notification outbox queue."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Audit log of admin actions, inventory edits, and payment events."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSetting" },
+      "description": "Global platform configuration."
+    }
+  }
+}

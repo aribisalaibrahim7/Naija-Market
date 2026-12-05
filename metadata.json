@@ -1,0 +1,6 @@
+{
+  "name": "Naija Market",
+  "description": "A multi-vendor e-commerce marketplace for Nigerian sellers and shoppers with atomic stock reservations, dynamic Paystack split payments, signed webhook verification, and per-vendor order tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
